@@ -1,0 +1,7 @@
+# Local settings and saved router credentials — never commit these
+settings.json
+router-cred.bin
+
+__pycache__/
+*.pyc
+*.exe
