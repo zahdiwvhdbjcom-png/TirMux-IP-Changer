@@ -221,6 +221,22 @@ def main():
         if probe:
             print("Probe only: login works, nothing was changed.")
             return
+        if "--probe4" in sys.argv:
+            body = router._request(router.base, "/")
+            print(f"root len={len(body)}")
+            for label, pat in [
+                ("types", r'_type=([A-Za-z]+)'),
+                ("tags", r'_tag=([A-Za-z0-9_.-]+)'),
+                ("actions", r'IF_ACTION["\']?\s*[:=]\s*["\']([A-Za-z]+)'),
+                ("token_ctx", r'_sessionTOKEN.{0,40}'),
+                ("urls", r'["\'](/[^"\']{2,80})["\']'),
+            ]:
+                hits = re.findall(pat, body)
+                if label == "token_ctx":
+                    hits = [re.sub(r'[A-Za-z0-9_-]{12,}', '<val>', h) for h in hits]
+                uniq = list(dict.fromkeys(hits))[:30]
+                print(label, uniq)
+            return
         if "--probe3" in sys.argv:
             body = router._request(router.base, "/")
             print(f"root len={len(body)}")
