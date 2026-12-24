@@ -221,6 +221,18 @@ def main():
         if probe:
             print("Probe only: login works, nothing was changed.")
             return
+        if "--probe5" in sys.argv:
+            body = router._request(router.base, "/")
+            for label, pat in [
+                ("menu_ctx", r'menuView&_tag=.{0,80}'),
+                ("mgr", r'[A-Za-z0-9_.-]*(?:mgr|restart|reboot|devmgr)[A-Za-z0-9_.-]*'),
+                ("ids", r'id=["\']([A-Za-z0-9_.-]*(?:menu|Menu|nav)[A-Za-z0-9_.-]*)["\']'),
+                ("data_tag", r'data-[a-z-]*=["\']([A-Za-z0-9_.-]+)["\']'),
+            ]:
+                hits = re.findall(pat, body, flags=re.I)
+                uniq = list(dict.fromkeys(hits))[:40]
+                print(label, uniq)
+            return
         if "--probe4" in sys.argv:
             body = router._request(router.base, "/")
             print(f"root len={len(body)}")
