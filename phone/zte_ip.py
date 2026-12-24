@@ -103,7 +103,7 @@ class ZteRouter:
             return resp.read().decode("utf-8", "replace")
 
     def _detect_base(self):
-        for scheme in ("http", "https"):
+        for scheme in ("https", "http"):
             base = f"{scheme}://{self.gateway}"
             try:
                 self._request(base, "/?_type=loginData&_tag=login_entry")
