@@ -221,6 +221,18 @@ def main():
         if probe:
             print("Probe only: login works, nothing was changed.")
             return
+        if "--probe8" in sys.argv:
+            for tag in ["mgrAndDiag", "internet", "localnet"]:
+                path = f"/?_type=menuView&_tag={tag}&Menu3Location=0"
+                try:
+                    body = router._request(router.base, path)
+                    menus = re.findall(r'\{"id":"([A-Za-z0-9_]+)","name":"([^"]+)"\}', body)
+                    tags = list(dict.fromkeys(re.findall(r'_tag=([A-Za-z0-9_.-]+)', body)))[:20]
+                    print(tag, "len", len(body), "menus", menus[:20], "tags", tags)
+                    print("head", " ".join(body[:140].split()))
+                except Exception as e:
+                    print(tag, "ERROR", e)
+            return
         if "--probe7" in sys.argv:
             for path in ["/jquery/common_lib.js"]:
                 body = router._request(router.base, path)
