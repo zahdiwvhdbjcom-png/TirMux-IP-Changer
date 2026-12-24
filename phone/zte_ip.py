@@ -153,7 +153,7 @@ class ZteRouter:
             self.sess_token = result["sess_token"]
         self.login_keys = sorted(result.keys())
         self.login_refresh = result.get("login_need_refresh")
-        if self.login_refresh == 1:
+        if self.login_refresh:
             try:
                 self._request(self.base, "/")
             except Exception:
