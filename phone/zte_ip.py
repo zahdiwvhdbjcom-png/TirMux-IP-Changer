@@ -221,6 +221,17 @@ def main():
         if probe:
             print("Probe only: login works, nothing was changed.")
             return
+        if "--probe6" in sys.argv:
+            body = router._request(router.base, "/")
+            for label, pat in [
+                ("pageurl", r'pageurl\s*[:=]\s*["\']([^"\']+)["\']'),
+                ("mgr_ctx", r'.{0,80}mgrAndDiag.{0,120}'),
+                ("menu_strs", r'["\']([A-Za-z][A-Za-z0-9_]{3,40})["\']\s*[:=]'),
+            ]:
+                hits = re.findall(pat, body)
+                uniq = list(dict.fromkeys(hits))[:50]
+                print(label, uniq)
+            return
         if "--probe5" in sys.argv:
             body = router._request(router.base, "/")
             for label, pat in [
