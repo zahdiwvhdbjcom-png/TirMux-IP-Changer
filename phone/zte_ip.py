@@ -79,6 +79,7 @@ class ZteRouter:
         self.base = None
         self.guid = int(time.time() * 1000)
         jar = http.cookiejar.CookieJar()
+        self.jar = jar
         ctx = ssl._create_unverified_context()
         self.opener = urllib.request.build_opener(
             urllib.request.HTTPCookieProcessor(jar),
@@ -151,6 +152,12 @@ class ZteRouter:
         if result.get("sess_token"):
             self.sess_token = result["sess_token"]
         self.login_keys = sorted(result.keys())
+        self.login_refresh = result.get("login_need_refresh")
+        if self.login_refresh == 1:
+            try:
+                self._request(self.base, "/")
+            except Exception:
+                pass
         return result
 
     def reboot(self):
@@ -163,7 +170,10 @@ class ZteRouter:
             self.sess_token = m.group(1)
         print(f"Debug: login keys={getattr(self, 'login_keys', [])} "
               f"view_token={'yes' if m else 'no'} "
-              f"token_len={len(self.sess_token or '')}")
+              f"token_len={len(self.sess_token or '')} "
+              f"refresh={getattr(self, 'login_refresh', None)} "
+              f"cookies={[c.name for c in self.jar]} "
+              f"view_len={len(view)}")
         post_data = f"IF_ACTION=Restart&Btn_restart=&_sessionTOKEN={self.sess_token}"
         raw = self._request(
             self.base,
