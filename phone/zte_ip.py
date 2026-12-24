@@ -221,6 +221,20 @@ def main():
         if probe:
             print("Probe only: login works, nothing was changed.")
             return
+        if "--probe3" in sys.argv:
+            body = router._request(router.base, "/")
+            print(f"root len={len(body)}")
+            for label, pat in [
+                ("scripts", r'<script[^>]+src=["\']([^"\']+)'),
+                ("forms", r'<form[^>]+action=["\']([^"\']*)'),
+                ("tokens", r'(Frm_[A-Za-z]+|_sessionTOKEN|session_token)'),
+                ("restart", r'.{0,60}(Restart|Reboot|restart|reboot).{0,60}'),
+                ("gch", r'([A-Za-z0-9_./-]+\.(?:gch|ghtml|lua)[^"\' ]*)'),
+            ]:
+                hits = re.findall(pat, body)
+                uniq = list(dict.fromkeys(hits))[:25]
+                print(label, uniq)
+            return
         if "--probe2" in sys.argv:
             paths = [
                 "/",
