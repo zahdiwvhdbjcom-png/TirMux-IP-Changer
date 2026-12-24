@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""TirMux IP Changer — نسخة الموبايل (Termux): تفصل اتصال الإنترنت وتوصّله تاني."""
+"""TirMux IP Changer - phone version (Termux): reconnects the router internet."""
 import base64, http.client, json, os, re, ssl, sys, threading, time
 import urllib.parse, urllib.request
 
@@ -55,13 +55,13 @@ class HuaweiAspRouter:
         if m:
             self.cookie = "Cookie=" + m.group(1)
         if not self.cookie and "index" not in location:
-            raise RouterError("تسجيل دخول الراوتر اترفض — باسورد غلط أو الحساب مقفول مؤقتًا. متكررش المحاولة.")
+            raise RouterError("Router login rejected - wrong password or account temporarily locked. Do not retry repeatedly.")
         _, html = self._request("GET", "/index.asp")
         m = re.search(r'id="onttoken"[^>]*value="([^"]*)"', html) or \
             re.search(r'value="([^"]*)"[^>]*id="onttoken"', html)
         self.onttoken = m.group(1) if m else ""
         if "login" in html[:2000].lower() and not self.onttoken:
-            raise RouterError("تسجيل دخول الراوتر اترفض — باسورد غلط أو الحساب مقفول مؤقتًا. متكررش المحاولة.")
+            raise RouterError("Router login rejected - wrong password or account temporarily locked. Do not retry repeatedly.")
         self.logged_in = True
         return True
 
@@ -107,45 +107,45 @@ def public_ip():
 
 def main():
     import getpass
-    print("TirMux IP Changer — نسخة الموبايل")
-    print("لازم تكون متصل بواي فاي الراوتر نفسه.")
-    gw = input("عنوان الراوتر [192.168.1.1]: ").strip() or "192.168.1.1"
-    user = input("اسم المستخدم [admin]: ").strip() or "admin"
-    pw = getpass.getpass("باسورد الراوتر: ")
+    print("TirMux IP Changer - phone version")
+    print("You must be connected to the router Wi-Fi.")
+    gw = input("Router address [192.168.1.1]: ").strip() or "192.168.1.1"
+    user = input("Username [admin]: ").strip() or "admin"
+    pw = getpass.getpass("Router password: ")
     if not pw:
-        print("لازم تكتب الباسورد.")
+        print("Password is required.")
         return
     old = public_ip()
-    print(f"الـ IP الحالي: {old}")
+    print(f"Current IP: {old}")
     try:
-        print("بدخل الراوتر…")
+        print("Logging in to router...")
         r = HuaweiAspRouter(gw)
         r.login(user, pw)
-        print("دخلت على الراوتر ✅")
-        print("بفصل الاتصال…")
+        print("Logged in OK")
+        print("Disconnecting internet...")
         r.set_wan_enable(WAN, False)
-        print("فصلت، هستنى 8 ثواني…")
+        print("Disconnected, waiting 8 seconds...")
         time.sleep(8)
         for i in range(1, 7):
-            print(f"بوصل تاني (محاولة {i})…")
+            print(f"Reconnecting (try {i})...")
             try:
                 r.set_wan_enable(WAN, True)
             except Exception as e:
-                print(f"محاولة التوصيل فشلت: {e}")
+                print(f"Reconnect try failed: {e}")
             time.sleep(6)
             ip = public_ip()
             if ip:
-                print(f"النت رجع ✅ الـ IP: {old} -> {ip}" + (" 🎉 اتغير" if ip != old else " (نفس الـ IP)"))
+                print(f"Internet is back. IP: {old} -> {ip}" + (" CHANGED" if ip != old else " (same IP)"))
                 return
-            print("لسه مرجعش، هسجل دخول من جديد…")
+            print("Not back yet, logging in again...")
             try:
                 r = HuaweiAspRouter(gw)
                 r.login(user, pw)
             except Exception as e:
-                print(f"تسجيل الدخول فشل: {e}")
-        print("النت مرجعش بعد 6 محاولات. فعّل Enable WAN في صفحة الراوتر يدويًا.")
+                print(f"Login failed: {e}")
+        print("Internet did not return after 6 tries. Enable WAN manually in the router page.")
     except Exception as e:
-        print(f"خطأ: {e}")
+        print(f"Error: {e}")
 
 
 if __name__ == "__main__":
