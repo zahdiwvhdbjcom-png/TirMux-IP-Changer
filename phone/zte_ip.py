@@ -221,6 +221,22 @@ def main():
         if probe:
             print("Probe only: login works, nothing was changed.")
             return
+        if "--probe2" in sys.argv:
+            paths = [
+                "/",
+                "/?_type=menuView&_tag=rebootAndReset&Menu3Location=0",
+                "/?_type=vueData&_tag=vue_home_device_data_no_update_sess&IF_OP=refresh",
+                "/?_type=menuData&_tag=devmgr_statusmgr_lua.lua",
+                "/?_type=menuView&_tag=statusMgr&Menu3Location=0",
+            ]
+            for path in paths:
+                try:
+                    body = router._request(router.base, path)
+                    head = " ".join(body[:160].split())
+                    print(f"{path} -> len={len(body)} head={head!r}")
+                except Exception as e:
+                    print(f"{path} -> ERROR {e}")
+            return
         answer = input(
             "Reboot the router now? Internet will drop for a few "
             "minutes. [y/N]: ").strip().lower()
