@@ -221,6 +221,21 @@ def main():
         if probe:
             print("Probe only: login works, nothing was changed.")
             return
+        if "--probe7" in sys.argv:
+            for path in ["/jquery/common_lib.js"]:
+                body = router._request(router.base, path)
+                print(path, "len", len(body))
+                for label, pat in [
+                    ("menu_ctx", r'.{0,60}menuView.{0,100}'),
+                    ("pageurl_ctx", r'.{0,60}pageurl.{0,100}'),
+                    ("tags", r'_tag=([A-Za-z0-9_.-]+)'),
+                ]:
+                    hits = re.findall(pat, body)
+                    print(label, list(dict.fromkeys(hits))[:20])
+            body = router._request(router.base, "/")
+            hits = re.findall(r'\{"id":"([A-Za-z]+)","name":"([^"]+)"\}', body)
+            print("menus", hits[:40])
+            return
         if "--probe6" in sys.argv:
             body = router._request(router.base, "/")
             for label, pat in [
