@@ -157,10 +157,6 @@ class ZteRouter:
             self.base,
             f"/?_type=menuView&_tag=rebootAndReset&Menu3Location=0"
             f"&_={self._next_guid()}")
-        entry = json.loads(self._request(
-            self.base, "/?_type=loginData&_tag=login_entry"))
-        if entry.get("sess_token"):
-            self.sess_token = entry["sess_token"]
         post_data = f"IF_ACTION=Restart&Btn_restart=&_sessionTOKEN={self.sess_token}"
         raw = self._request(
             self.base,
