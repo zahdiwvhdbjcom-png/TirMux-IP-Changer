@@ -150,13 +150,20 @@ class ZteRouter:
             raise RuntimeError("Router login is locked. Wait and try again.")
         if result.get("sess_token"):
             self.sess_token = result["sess_token"]
+        self.login_keys = sorted(result.keys())
         return result
 
     def reboot(self):
-        self._request(
+        view = self._request(
             self.base,
             f"/?_type=menuView&_tag=rebootAndReset&Menu3Location=0"
             f"&_={self._next_guid()}")
+        m = re.search(r"_sessionTOKEN[^A-Za-z0-9_-]*([A-Za-z0-9_-]{8,})", view)
+        if m:
+            self.sess_token = m.group(1)
+        print(f"Debug: login keys={getattr(self, 'login_keys', [])} "
+              f"view_token={'yes' if m else 'no'} "
+              f"token_len={len(self.sess_token or '')}")
         post_data = f"IF_ACTION=Restart&Btn_restart=&_sessionTOKEN={self.sess_token}"
         raw = self._request(
             self.base,
